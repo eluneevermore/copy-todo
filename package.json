@@ -1,0 +1,107 @@
+{
+  "name": "todo-agent-prompt",
+  "displayName": "TODO Agent Prompt",
+  "description": "Copy TODO comments as implementation prompts for coding agents.",
+  "version": "0.0.1",
+  "publisher": "per",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/eluneevermore/copy-todo.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:todoAgentPrompt.copyTodoPrompt",
+    "onCommand:todoAgentPrompt.copyFilePrompts",
+    "onCommand:todoAgentPrompt.copyWorkspacePrompts"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "todoAgentPrompt.copyTodoPrompt",
+        "title": "TODO Agent Prompt: Copy TODO Prompt"
+      },
+      {
+        "command": "todoAgentPrompt.copyFilePrompts",
+        "title": "TODO Agent Prompt: Copy File Prompts"
+      },
+      {
+        "command": "todoAgentPrompt.copyWorkspacePrompts",
+        "title": "TODO Agent Prompt: Copy Workspace Prompts"
+      }
+    ],
+    "configuration": {
+      "title": "TODO Agent Prompt",
+      "properties": {
+        "todoAgentPrompt.tags": {
+          "type": "array",
+          "default": [
+            "TODO",
+            "FIXME"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Comment tags that should be detected as agent prompt items."
+        },
+        "todoAgentPrompt.enableCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inline CodeLens actions above detected TODO comments."
+        },
+        "todoAgentPrompt.actionLabelPrefix": {
+          "type": "string",
+          "default": "",
+          "description": "Optional prefix added to inline CodeLens labels, for example \"[Agent]\"."
+        },
+        "todoAgentPrompt.promptPrefix": {
+          "type": "string",
+          "default": "Please implement the code as described by the comment on:",
+          "description": "Text placed once before copied TODO prompt items."
+        },
+        "todoAgentPrompt.todoTemplate": {
+          "type": "string",
+          "default": "{location}\n\n{comment}",
+          "description": "Template rendered for each TODO item. Supported placeholders: {location}, {file}, {line}, {comment}, {tag}."
+        },
+        "todoAgentPrompt.promptSuffix": {
+          "type": "string",
+          "default": "Replace the comment with your implementation. Optimize for speed. Don't over-explore or over-check your work other than what is absolutely necessary to implement the comment. Once you are done, remove the comment.",
+          "description": "Text placed once after copied TODO prompt items."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "pnpm run build:plugin",
+    "build:plugin": "pnpm run compile && pnpm exec vsce package --allow-missing-repository --no-dependencies --out todo-agent-prompt.vsix",
+    "compile": "tsc -p ./",
+    "install:plugin": "pnpm run install:vscode",
+    "install:vscode": "pnpm run build:plugin && code --install-extension todo-agent-prompt.vsix --force",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "test": "pnpm run compile && pnpm run test:unit && pnpm run test:extension",
+    "test:unit": "mocha \"out/test/unit/**/*.test.js\"",
+    "test:extension": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.14.12",
+    "@types/vscode": "1.90.0",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.9.1",
+    "eslint": "^8.57.1",
+    "mocha": "^10.7.3",
+    "typescript": "^5.5.4"
+  }
+}
